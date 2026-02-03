@@ -1,0 +1,68 @@
+-- ### EXECUTOR SYSTEM ###
+local ExecutorSection = Instance.new("Frame", ContentLayer)
+ExecutorSection.Size = UDim2.new(0.94, 0, 0.7, 0)
+ExecutorSection.Position = UDim2.new(0.03, 0, 0.14, 0)
+ExecutorSection.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+ExecutorSection.BorderSizePixel = 1
+ExecutorSection.BorderColor3 = Color3.fromRGB(255, 255, 255)
+ExecutorSection.Visible = false -- Schované, dokud ho nezapneš tlačítkem
+
+local CodeBox = Instance.new("TextBox", ExecutorSection)
+CodeBox.Size = UDim2.new(1, -10, 0.85, 0)
+CodeBox.Position = UDim2.new(0, 5, 0, 5)
+CodeBox.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+CodeBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+CodeBox.Text = "-- Vlož svůj kód sem..."
+CodeBox.PlaceholderText = "Sem napiš skript..."
+CodeBox.TextXAlignment = Enum.TextXAlignment.Left
+CodeBox.TextYAlignment = Enum.TextYAlignment.Top
+CodeBox.ClearTextOnFocus = false
+CodeBox.MultiLine = true
+CodeBox.Font = Enum.Font.Code
+CodeBox.TextScaled = false
+CodeBox.TextSize = 14
+
+local RunBtn = Instance.new("TextButton", ExecutorSection)
+RunBtn.Size = UDim2.new(0.48, 0, 0.12, 0)
+RunBtn.Position = UDim2.new(0, 0, 0.88, 0)
+RunBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+RunBtn.Text = "RUN CODE"
+RunBtn.TextColor3 = Color3.fromRGB(0, 255, 0)
+RunBtn.Font = Enum.Font.SourceSansBold
+RunBtn.TextScaled = true
+
+local ClearBtn = Instance.new("TextButton", ExecutorSection)
+ClearBtn.Size = UDim2.new(0.48, 0, 0.12, 0)
+ClearBtn.Position = UDim2.new(0.52, 0, 0.88, 0)
+ClearBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ClearBtn.Text = "CLEAR"
+ClearBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+ClearBtn.Font = Enum.Font.SourceSansBold
+ClearBtn.ClearTextOnFocus = false
+ClearBtn.TextScaled = true
+
+-- Funkce pro spuštění kódu
+RunBtn.MouseButton1Click:Connect(function()
+    local code = CodeBox.Text
+    local func, err = loadstring(code) -- Přemění text na spustitelný kód
+    
+    if func then
+        local success, runErr = pcall(func) -- Spustí kód a zachytí chyby
+        if not success then
+            warn("Chyba při běhu: " .. runErr)
+        end
+    else
+        warn("Chyba v syntaxi: " .. err)
+    end
+end)
+
+ClearBtn.MouseButton1Click:Connect(function()
+    CodeBox.Text = ""
+end)
+
+-- Přidání tlačítka do menu pro zobrazení Executoru
+CreateScriptBtn("Executor", function(val)
+    ExecutorSection.Visible = val
+    -- Schováme seznam hráčů, aby nezavazel
+    RightSection.Visible = not val
+end)
